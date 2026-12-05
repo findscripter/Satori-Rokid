@@ -1,0 +1,24 @@
+CaptainCook4D media in the Satori-Rokid background-update replay
+
+Original dataset: CaptainCook4D: A Dataset for Understanding Errors in Procedural Activities.
+Rohith Peddi et al., NeurIPS 2024. Copyright 2023 The University of Texas at Dallas.
+License: Apache License, Version 2.0. See LICENSE-CaptainCook4D.txt.
+Original project and license: https://captaincook4d.github.io/captain-cook/
+
+Changes for this replay (2026-12-05):
+- sequence-01 is derived from Scrambled Eggs / GoPro recording 16_40;
+  sequence-02 is derived from recording 16_3.
+- The 4K videos reuse the existing H.264, audio-free derivatives published in
+  the recheck-4k-2026-11-23 GitHub Release. Frame order and timing are preserved.
+- The quick-preview videos are the existing 640x360 model-input derivatives,
+  without audio, published separately as background-updates-2026-12-05 assets.
+- frame/ contains exact four-frame JPEG inputs reconstructed with the frozen
+  1 Hz renderer and verified against every recorded input-image SHA-256.
+- review/ contains the three-frame images shown to the anonymous AI reviewers.
+- The web interface, model decisions, prompts, and AI assessments are generated
+  by this Satori experiment, not annotations endorsed by the dataset authors.
+- Only the Jev/DP background-update conditions are presented. This prerecorded
+  replay measures simulated delivery, not actual glasses speech or human benefit.
+
+4K files: https://github.com/findscripter/Satori-Rokid/releases/tag/recheck-4k-2026-11-23
+Preview files: https://github.com/findscripter/Satori-Rokid/releases/tag/background-updates-2026-12-05

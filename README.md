@@ -2,23 +2,27 @@
 
 基于 Satori 思路的第一视角环境与任务理解研究原型，包含 **Rokid 眼镜端助手、Unity 回放客户端、Python 方法后端和公开数据评测工具**。
 
-### Rokid 眼镜与交互回放
+### 后台更新实验回放
 
-**[4K 长视频主动提醒分析](https://findscripter.github.io/Satori-Rokid/recheck/)** 展示两段 CaptainCook4D 第一视角录像（27:53 与 41:08）。按原时间线播放即可看到 GPT‑6.2 的候选提示和交付前复核决定，也可逐条查看 31 条提醒对应的画面和评审分歧。该回放对应未提供显式任务目标的实验条件。页面及 62 张对照图位于 [site/recheck](site/recheck/)，两条完整无声 MP4 位于[视频 Release](https://github.com/findscripter/Satori-Rokid/releases/tag/recheck-4k-2026-11-23)。[素材来源与修改说明](site/recheck/MEDIA-NOTICE.txt)
+**[打开 Jev／DP 后台更新回放](https://findscripter.github.io/Satori-Rokid/replay/)**。两种执行模型分别完整观察两段 CaptainCook4D 第一视角录像（27:53 与 41:08）；GPT‑6.2 Astra 在后台根据新画面和执行端反馈修订指导。网页将 4K 视频、模型输入四帧、实际选择、指导版本、过滤原因和模拟提醒放在同一时间轴。
 
-**[在线回看六分钟第一视角实验](https://findscripter.github.io/Satori-Rokid/replay/)**。点击用户发言或助手答复就能跳到视频对应时刻，也可以沿时间轴查看播报和眼镜取景帧。该片段有 7 次对话请求，其中 6 次收到答复、1 次撤销。
-
-眼镜端根据用户当下提出的任务工作，普通追问会附上当轮第一视角图像，答复自动朗读。支持语音控制第一视角有声录像并导出交互与 IMU 记录。[眼镜端构建与使用](Glasses/SatoriCapture/README.md) · [离线回放文件](site/replay/)
-
-[回放页的资源下载区](https://findscripter.github.io/Satori-Rokid/replay/#downloads)提供模型输入原图、量化报告、逐轮指标、评分口径、六分钟原声视频和源码。含 IMU 的完整同步数据包及原实验版离线回放也可从[固定实验资源](https://github.com/findscripter/Satori-Rokid/releases/tag/replay-2026-11-20)下载。
+页面只展示后台更新两组，包含表头与运行参数说明、原始记录下载及视频重新加载入口。每秒采样一帧，计划每两秒判断一次，查看最近四帧。所有判断只使用当时已到达的信息；播放器允许事后回看。提醒为模拟交付，没有眼镜实际播报或真人任务收益数据。
 
 | 代码或资源 | 所在位置 |
 | --- | --- |
-| 实测 App `0.2.20261120.general.1` 对应的公开源码 | [固定提交 `9f9a0a3`](https://github.com/findscripter/Satori-Rokid/tree/9f9a0a3e2b3e73f74a3097a69fe11b8f6bde1521) |
-| App、分析工具及网页源文件 | [`findscripter/general-assistant-replay`](https://github.com/findscripter/Satori-Rokid/tree/findscripter/general-assistant-replay)，向 `main` 提交的 [PR #1](https://github.com/findscripter/Satori-Rokid/pull/1) |
-| 公网网页 | [`findscripter/replay-pages`](https://github.com/findscripter/Satori-Rokid/tree/findscripter/replay-pages)，部署功能分支中 `site/` 的内容 |
+| 当前网页源码、静态画面及脱敏记录 | [main 分支的 site/replay](site/replay/) |
+| GitHub Pages 发布内容 | [findscripter/replay-pages](https://github.com/findscripter/Satori-Rokid/tree/findscripter/replay-pages)，由已合并的 main:site 树发布 |
+| 完整 4K 视频 | [已发布的 4K 视频资源](https://github.com/findscripter/Satori-Rokid/releases/tag/recheck-4k-2026-11-23) |
+| 完整快速预览视频 | [后台更新实验视频资源](https://github.com/findscripter/Satori-Rokid/releases/tag/background-updates-2026-12-05) |
+| 素材来源与许可 | [修改说明](site/replay/MEDIA-NOTICE.txt) · [Apache-2.0 全文](site/replay/LICENSE-CaptainCook4D.txt) |
 
-复算时，下载“视频与完整同步数据”并解压，用 Python 3.9 或更高版本在功能分支根目录执行以下命令。输入目录应直接包含 `session/` 和 `metadata/`。脚本按请求 ID 归并事件，输出答复率、逐轮和汇总时延；视觉陈述的逐图初评另见下载区的评分说明。
+旧 `/recheck/` 入口跳转到当前回放，旧网页实现已替换。历史六分钟 Rokid 实拍、IMU、音轨和实验资料保留在[原始资源归档](https://github.com/findscripter/Satori-Rokid/releases/tag/replay-2026-11-20)，不与当前长视频实验混计。
+
+### Rokid 眼镜端
+
+眼镜端根据用户当下提出的任务工作，普通追问附上当轮第一视角图像，答复自动朗读；支持语音控制第一视角有声录像并导出交互与 IMU 记录。[构建与使用](Glasses/SatoriCapture/README.md)。历史实测 App `0.2.20261120.general.1` 的源码固定在[提交 9f9a0a3](https://github.com/findscripter/Satori-Rokid/tree/9f9a0a3e2b3e73f74a3097a69fe11b8f6bde1521)。本次网页更新没有修改 App。
+
+历史实拍数据的分析工具仍可独立使用：下载原始资源并解压，用 Python 3.9 或更高版本在仓库根目录执行以下命令；输入目录应直接包含 `session/` 和 `metadata/`。
 
 ```sh
 python Tools/analyze_replay_metrics.py path/to/extracted-clip --output metrics.json

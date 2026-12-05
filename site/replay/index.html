@@ -1,87 +1,96 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Satori · 第一视角实验回放</title>
-  <link rel="stylesheet" href="replay.css">
-  <script defer src="replay-data.js"></script>
-  <script defer src="replay-timeline.js"></script>
-  <script defer src="replay.js"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light"><title>Satori · Jev / DP 后台更新回放</title>
+  <link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
 </head>
 <body>
-  <header class="topbar"><div class="wrap top-inner">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span>Satori</div>
-    <span class="top-rule"></span><span class="top-section">实验回放</span>
-    <a class="download" href="#downloads"><i data-icon="download"></i>下载资源</a>
-  </div></header>
-  <main class="wrap">
-    <div class="heading">
-      <div><h1>第一视角回放</h1>
-        <div class="metadata"><span><i data-icon="calendar"></i>2026 年 11 月 20 日</span><b>·</b><span>16:32:51 起</span><b>·</b><span>Rokid 眼镜</span></div>
-      </div>
-      <div class="stats"><div><strong id="totalDuration">06:00</strong><span>片段时长</span></div><div><strong id="totalTurns">7</strong><span>对话请求</span></div><div><strong id="totalSpeech">7</strong><span>播报片段</span></div></div>
-    </div>
-    <noscript><p>请允许本地 JavaScript 运行，以使用同步时间轴和对话定位。</p></noscript>
-    <div class="workspace">
-      <section class="card player-card" aria-label="第一视角视频">
-        <div class="card-head"><h2><i data-icon="camera"></i>第一视角</h2><span class="play-state" id="playState">已暂停</span></div>
-        <div class="player" id="player">
-          <div class="stage" id="stage">
-            <video id="video" src="video.mp4" poster="cover.jpg" preload="metadata" playsinline controls aria-label="实验第一视角有声录像"></video>
-            <button class="center-play" id="centerPlay" aria-label="播放视频"><i data-icon="play"></i></button>
-            <p id="mediaError" class="media-error" hidden>视频加载失败。请确认 video.mp4 与本页放在同一目录。</p>
-          </div>
-          <div class="playbar">
-            <button class="iconbtn primary" id="togglePlay" aria-label="播放视频" title="播放 / 暂停"><i data-icon="play"></i></button>
-            <span class="clock"><b id="timeNow">00:00</b><span> / </span>06:00</span>
-            <input id="scrub" class="scrub" type="range" min="0" max="360" step="0.01" value="0" aria-label="视频进度">
-            <button class="iconbtn" id="mute" aria-label="静音" title="静音"><i data-icon="volume"></i></button>
-            <label class="speed" title="播放速度"><select id="speed" aria-label="播放速度"><option value="0.75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-            <button class="iconbtn" id="full" aria-label="进入全屏" title="全屏"><i data-icon="expand"></i></button>
-          </div>
-        </div>
-      </section>
-      <section class="card log" aria-label="交互记录">
-        <div class="card-head"><h2><i data-icon="chat"></i>交互记录</h2>
-          <button id="follow" class="follow" aria-pressed="true" title="播放到下一段时，将该记录滚动到视野内"><i data-icon="follow"></i>跟随播放</button>
-        </div>
-        <div class="tabs" role="tablist" aria-label="记录类型">
-          <button role="tab" id="tab-turns" aria-selected="true" aria-controls="records" data-mode="turns">对话 <span>7</span></button>
-          <button role="tab" id="tab-speech" aria-selected="false" aria-controls="records" tabindex="-1" data-mode="speech">播报 <span>7</span></button>
-          <button role="tab" id="tab-frames" aria-selected="false" aria-controls="records" tabindex="-1" data-mode="frames">取景帧 <span>11</span></button>
-        </div>
-        <div id="records" role="tabpanel" aria-labelledby="tab-turns" tabindex="0"></div>
-      </section>
-    </div>
-    <section class="card time-card">
-      <div class="card-head"><h2><i data-icon="timeline"></i>同步时间轴</h2><span class="timeline-help">点击或拖动定位</span></div>
-      <div id="timeline"></div>
-    </section>
-    <p class="footnote"><i data-icon="info"></i>提问时间取自识别文本写入日志的时刻，播报区间取自设备的播放回调。</p>
-    <section id="downloads" class="card resources" aria-labelledby="downloads-title" tabindex="-1">
-      <div class="card-head"><h2 id="downloads-title"><i data-icon="download"></i>实验资源下载</h2></div>
-      <div class="resource-list">
-        <a href="downloads/quantitative-report.pdf" download><strong>量化结果报告</strong><small>一页图表 · PDF</small></a>
-        <a href="downloads/per-turn-metrics.csv" download><strong>逐轮指标</strong><small>7 次请求的延迟、播报和视觉初评 · CSV</small></a>
-        <a href="downloads/scoring-notes.md" download><strong>评分口径与逐轮核对</strong><small>评分分母、事件边界和原图依据 · Markdown</small></a>
-        <a href="downloads/model-inputs-and-core.zip" download><strong>模型输入原图与核心源码</strong><small>6 张答复用图、1 张撤销回合取景图及代码节选 · ZIP</small></a>
-        <a href="video.mp4" download="Satori_第一视角_前6分钟.mp4"><strong>仅下载六分钟视频</strong><small>第一视角画面与原声 · MP4</small></a>
-        <a href="https://github.com/findscripter/Satori-Rokid/releases/download/replay-2026-11-20/video-and-synced-data.zip"><strong>视频与完整同步数据</strong><small>含 IMU、对话、取景帧、事件日志和时钟索引 · ZIP</small></a>
-        <a href="https://github.com/findscripter/Satori-Rokid/releases/download/replay-2026-11-20/offline-replay.zip"><strong>离线交互回放</strong><small>原实验版，解压后打开 index.html · ZIP</small></a>
-        <a href="https://codeload.github.com/findscripter/Satori-Rokid/zip/refs/heads/findscripter/general-assistant-replay"><strong>下载项目源码</strong><small>功能分支的 Android 工程、回放页和量化脚本 · ZIP</small></a>
-      </div>
-      <div class="resource-source">
-        <h3>代码与分支</h3>
+  <a class="skip" href="#player">跳到回放</a>
+  <header class="mast"><a class="brand" href="./">Satori<span>研究回放</span></a><div>GPT 后台指导 <span class="dot">＋</span> Jev / DeepSeek 实时判断</div></header>
+  <main>
+    <div class="page-heading"><div><h1>后台更新如何影响实时提醒</h1><p>GPT 更新指导，Jev / DP 判断提醒时机。</p></div><a id="download" class="quiet-link" download>下载当前轨道 ↗</a></div>
+    <section class="comparison" aria-label="后台更新两组总览">
+      <div class="section-line"><div><h2>后台更新两组总览</h2><p id="overallProgress">等待真实实验记录</p></div><button id="refresh">刷新记录</button></div>
+      <div class="table-scroll"><table><thead><tr><th title="持续看图并决定是否提醒的模型；两组后台均为GPT">执行模型</th><th title="已完整跑完的录像数 / 计划录像数">完整录像</th><th title="实际取得的逐秒画面数 / 计划画面数；不是模型调用次数">已采样 / 计划</th><th title="每次执行模型请求结束记录一条，包含成功和超时等失败">模型请求结果</th><th title="结构可用，并且最新输入画面到结果返回不超过4秒；不代表判断正确">按时有效</th><th title="模型选择了某句建议，而非保持安静；包括来晚或后续未交付的结果">原始选中建议</th><th title="通过各项规则，程序准备向用户说出的提醒；本轮没有实际TTS">模拟发出</th><th title="实际应用到执行模型的后台更新次数 / 后台请求失败次数">后台生效 / 失败</th></tr></thead><tbody id="comparisonBody"></tbody></table></div>
+      <details class="metric-help" id="overviewHelp"><summary>表头说明</summary>
+        <p>每行汇总该执行模型的两段录像；下方视频区只统计当前选中的一段。顶部 4／4 表示两种执行模型 × 两段录像，四次运行都已完成。</p>
         <dl>
-          <dt>实测 App</dt><dd><code>0.2.20261120.general.1</code>，对应公开源码快照 <a href="https://codeload.github.com/findscripter/Satori-Rokid/zip/9f9a0a3e2b3e73f74a3097a69fe11b8f6bde1521">9f9a0a3（固定版本 ZIP）</a>。</dd>
-          <dt>功能分支</dt><dd><a href="https://github.com/findscripter/Satori-Rokid/tree/findscripter/general-assistant-replay"><code>findscripter/general-assistant-replay</code></a> 包含 App、<a href="https://github.com/findscripter/Satori-Rokid/blob/findscripter/general-assistant-replay/Tools/analyze_replay_metrics.py">量化分析脚本</a>和网页源文件。合入 <code>main</code> 的进度见 <a href="https://github.com/findscripter/Satori-Rokid/pull/1">PR #1</a>。</dd>
-          <dt>网页部署</dt><dd><a href="https://github.com/findscripter/Satori-Rokid/tree/findscripter/replay-pages"><code>findscripter/replay-pages</code></a> 为 GitHub Pages 提供本站的静态文件。</dd>
+          <div><dt>执行模型</dt><dd>持续看图、判断是否提醒的模型：Jev 或 DP。两组都由 GPT 在后台更新指导。</dd></div>
+          <div><dt>完整录像</dt><dd>已完整跑完几段／计划跑几段；每组 2／2 表示两段都跑完。</dd></div>
+          <div><dt>已采样／计划</dt><dd>实际取得的逐秒画面数／计划画面数。两段录像合计 4142 帧。</dd></div>
+          <div><dt>模型请求结果</dt><dd>已结束的执行模型请求数，包含成功与失败记录。忙碌时旧窗口会被新画面替换，因此请求数可以少于计划判断次数。</dd></div>
+          <div><dt>按时有效</dt><dd>返回格式可用，且最新输入画面到结果可用没有超过 4 秒；包含等待和请求耗时，不代表判断正确。</dd></div>
+          <div><dt>原始选中建议</dt><dd>模型选择了某句建议，而非“保持安静”。包含后来因超时、状态不符、版本变化或重复等原因未交付的选择。</dd></div>
+          <div><dt>模拟发出</dt><dd>通过时效、阶段、版本、重复和冷却检查后，最终准备发出的提醒。本轮没有实际语音播报。</dd></div>
+          <div><dt>后台生效／失败</dt><dd>GPT 更新被系统接纳的次数／请求失败次数。生效既包括改写指导，也包括保留规则、更新核查意见；成功返回但未被应用的结果不计入生效。</dd></div>
         </dl>
-      </div>
+        <p>采样数是取得多少画面，请求数是执行多少次判断，选中数是想提醒多少次，模拟发出数是最终准备交付多少次。以上均为运行次数，不是准确率或帮助成功率。</p>
+      </details>
     </section>
+    <div class="toolbar">
+      <label>执行模型<select id="model"><option value="jev-updated">Jev · 后台更新</option><option value="dp-updated">DP · 后台更新</option></select></label>
+      <label>录像<select id="sequence"><option value="sequence-01">录像一 · 27:53</option><option value="sequence-02">录像二 · 41:08</option></select></label>
+      <label>画质<select id="quality"><option value="4k">4K 原时序</option><option value="preview">快速预览</option></select></label>
+      <div class="toolbar-end"><span id="status" role="status">正在加载实验数据…</span></div>
+    </div>
+    <p id="refreshNote" role="status" hidden></p>
+    <section class="summary" aria-label="当前轨道统计">
+      <div title="每秒取一帧，不是模型调用次数"><span>已采样画面 / 计划画面</span><strong id="countFrames">—</strong></div>
+      <div title="每次请求结束记一条，包含超时等失败"><span>执行模型请求结果</span><strong id="countJev">—</strong></div>
+      <div title="通过规则后准备说出的内容；本轮没有实际播音"><span>模拟发出的提醒</span><strong id="countHints">—</strong></div>
+      <div title="成功是返回可用指导；实际生效次数见总览"><span>GPT 更新成功 / 失败</span><strong id="countUpdates">—</strong></div>
+    </section>
+    <section class="funnel-panel" aria-label="当前轨道交付漏斗">
+      <h2>从判断到交付</h2>
+      <div id="funnel" class="funnel"></div>
+      <details class="metric-help"><summary>指标说明</summary><p id="funnelNote"></p><dl>
+        <div><dt>模型回执</dt><dd>所有已结束请求的记录，包括超时、服务错误和正常返回。</dd></div>
+        <div><dt>结构有效</dt><dd>返回内容完整，能解析成这次要求的选项；并不保证看图正确。</dd></div>
+        <div><dt>4 秒内有效</dt><dd>结构有效，且从最新输入帧到结果可用没有超过 4 秒。</dd></div>
+        <div><dt>按时选中建议</dt><dd>在上述有效结果中，模型选了具体建议，没有选“保持安静”。</dd></div>
+        <div><dt>阶段／状态支持</dt><dd>模型判断的任务阶段适用，而且该建议的机会状态是“现在可做”。</dd></div>
+        <div><dt>指导版本有效</dt><dd>请求期间没有换成新版指导，这条判断仍对应交付时正在使用的版本。</dd></div>
+        <div><dt>模拟交付</dt><dd>再经过重复抑制、10 秒冷却等规则后，程序最终准备发出的提醒。</dd></div>
+      </dl><p>v0 是初始指导，v1、v2…是后来生效的版本。GPT 返回成功，不一定立即生效：到达太晚、录像结束或版本已改变时，结果只归档。返回“保留指导”也可能更新核查意见，使版本号增加。</p></details>
+      <details class="metric-help"><summary>运行参数</summary><dl>
+        <div><dt>采样：1 Hz</dt><dd>视频时间每前进 1 秒，取得一张画面。</dd></div>
+        <div><dt>判断：计划每 2 秒一次</dt><dd>一次看最近四帧；相邻两轮通常重叠两帧。忙碌时只保留最新待处理窗口。</dd></div>
+        <div><dt>画面期限：4 秒</dt><dd>包括送出前等待与请求往返。超期结果保留记录，但不交付。</dd></div>
+        <div><dt>后台更新：约每 30 秒</dt><dd>GPT 看新画面和执行端反馈。连续缺口或阶段变化也可触发更新，反馈触发间隔通常至少 15 秒。</dd></div>
+        <div><dt>提醒冷却：10 秒</dt><dd>核心目的是避免系统连续插话，给用户留出听完、理解和操作的时间。模型仍持续观察，但上一条提醒准备发出后，至少间隔 10 秒才允许下一条。10 秒是当前原型的默认值，尚未验证为最优；同一内容是否重复，由另一条规则判断。</dd></div>
+        <div><dt>模型档位</dt><dd>后台 GPT‑6.2 Astra 请求 low（较低推理档）；DP 请求 none（关闭显式推理），已核验成功回执的推理 token 为 0。</dd></div>
+      </dl><p>这些是本轮实验设置，不是对所有任务都适用的最佳参数。“4 秒内有效”与“值得帮助用户”需要分别评价。</p></details>
+    </section>
+    <section class="workspace" aria-label="视频和模型过程">
+      <div class="playback">
+        <div class="video-wrap"><video id="player" controls playsinline preload="metadata" aria-label="完整第一视角录像"></video><div class="hint-toast" id="hintToast" hidden><div id="toastLabel"></div><p id="toastText"></p></div></div>
+        <div class="video-health"><span id="videoStatus" role="status" aria-live="polite">视频正在加载，点击播放查看画面。</span><button id="repairVideo" type="button">重新加载画面</button></div>
+        <div class="playline"><span><strong id="clock">00:00</strong><span id="duration"> / —</span></span><label>播放速度<select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label></div>
+        <div class="timeline" id="timeline" role="group" aria-label="提醒和更新时间线"><div class="timeline-track"></div><span id="playhead"></span></div>
+        <div class="legend"><span><i class="teal"></i>提醒</span><span><i class="blue"></i>改指导</span><span><i class="red"></i>更新失败</span><span>点击标记跳转</span></div>
+        <div class="flow-state">
+          <div><span>最近回执的输入画面</span><strong id="frameState">等待第一轮回执</strong></div>
+          <div><span id="watcherLabel">执行模型判断</span><strong id="jevState">尚未返回</strong><small id="jevAge">—</small></div>
+          <div><span>后台指导</span><strong id="guideState">启动指导 v0</strong><small id="guidePhase">—</small></div>
+        </div>
+        <div class="bookmarks" aria-label="当前轨道快捷记录"><span>直接看记录</span><button id="firstHint">第一条提醒</button><button id="firstError">第一次失败</button><button id="lastResult">最新记录</button></div>
+      </div>
+      <aside class="event-panel">
+        <div class="event-heading"><h2>发生了什么</h2><label class="follow"><input id="follow" type="checkbox" checked>跟随播放</label></div>
+        <select id="filter" aria-label="记录类型"><option value="key">关键过程</option><option value="remind">只看提醒</option><option value="update">大模型更新</option><option value="observation">全部模型判断</option><option value="error">失败</option><option value="stale">已作废结果</option></select>
+        <input id="search" type="search" placeholder="查找提示或更新理由" aria-label="查找记录">
+        <div class="list-meta"><span id="eventCount">—</span><button id="initial">启动时的指导</button></div>
+        <div id="eventList" class="event-list" aria-live="off"></div><button id="loadMore" class="more" hidden>再显示 60 条</button>
+      </aside>
+    </section>
+    <section id="inspection" class="inspection"><div class="inspection-heading"><div><span class="eyebrow" id="inspectKind">记录详情</span><h2 id="inspectTitle">选择一条记录，查看它的输入和判断</h2></div><button id="resumeFollow">跟随当前播放</button></div><div id="inspectBody"></div></section>
+    <details class="method"><summary>实验说明与数据来源</summary>
+      <p>两段录像来自同一参与者。模型只看已到达的画面；提醒为模拟交付，没有眼镜实际播报或真人收益测量。运行计数与 AI 评审不代表系统整体准确率。</p>
+      <p>API 耗时包含网络与服务等待，运行初段另有评审请求共享 GPT 服务。Jev 概率未经独立校准；DP 不提供概率，缺失不代表零置信度。</p>
+      <p>素材：CaptainCook4D，Peddi 等，NeurIPS 2024；Scrambled Eggs / GoPro 16_40、16_3。4K 文件为浏览器兼容转码。Copyright 2023 The University of Texas at Dallas，Apache License 2.0。</p>
+      <p><a href="https://captaincook4d.github.io/captain-cook/" target="_blank" rel="noreferrer">数据集项目 ↗</a></p>
+    </details>
   </main>
-  <dialog id="frameDialog"><div class="dialog-head"><h2>取景帧 <span id="frameTime"></span></h2><button class="iconbtn" id="closeFrame" aria-label="关闭取景帧"><i data-icon="close"></i></button></div><img id="frameImage" alt="眼镜在此时刻采集的画面"><button id="frameSeek" class="frame-seek"><i data-icon="play"></i>从这一帧播放</button></dialog>
 </body>
 </html>

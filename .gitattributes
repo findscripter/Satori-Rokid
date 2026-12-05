@@ -5,4 +5,5 @@
 *.md text eol=lf
 *.json text eol=lf
 *.ps1 text eol=crlf
-site/replay/downloads/per-turn-metrics.csv -text
+# Static export manifests verify the exact bytes on every platform.
+site/replay/** -text

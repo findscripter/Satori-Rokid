@@ -135,11 +135,21 @@ function renderList() {
     return hit && (!search || (t.title+" "+t.content).toLowerCase().includes(search));
   });
   $("eventCount").textContent=events.length+" 条记录";
-  $("eventList").innerHTML=events.slice(0,pageSize).map((e)=>{
-    const v=eventText(e), id=eventKey(e);
-    return '<button class="event-row '+esc(v.type)+(id===currentKey?" active":"")+'" data-event="'+id+'">'+
-      '<span class="event-meta"><b>'+esc(v.title)+'</b><time>'+clock(e.at,true)+(e.at>videoInfo.duration?" · 片尾后":"")+'</time></span>'+
-      '<span class="event-content">'+esc(v.content)+'</span></button>';
+  const visible=events.slice(0,pageSize), chunks=new Map();
+  for (const e of visible) {
+    const start=Math.floor(e.at/300)*300;
+    if (!chunks.has(start)) chunks.set(start,[]);
+    chunks.get(start).push(e);
+  }
+  $("eventList").innerHTML=[...chunks.entries()].map(([start,items])=>{
+    const end=Math.min(start+300,videoInfo.duration);
+    const buttons=items.map((e)=>{
+      const v=eventText(e), id=eventKey(e);
+      return '<button class="event-row '+esc(v.type)+(id===currentKey?" active":"")+'" data-event="'+id+'">'+
+        '<span class="event-meta"><b>'+esc(v.title)+'</b><time>'+clock(e.at,true)+(e.at>videoInfo.duration?" · 片尾后":"")+'</time></span>'+
+        '<span class="event-content">'+esc(v.content)+'</span></button>';
+    }).join("");
+    return '<section class="event-chunk" data-chunk-start="'+start+'"><div class="chunk-heading"><strong>'+clock(start,true)+'–'+clock(end,true)+'</strong><span>'+items.length+' 条</span></div>'+buttons+'</section>';
   }).join("") || '<p class="empty">当前筛选没有记录。</p>';
   $("loadMore").hidden=events.length<=pageSize;
 }
@@ -262,6 +272,8 @@ function updateFlow() {
     const source=$(from), target=$(to);
     if (source && target) target.textContent=source.textContent;
   }
+  const chunkStart=Math.floor(time/300)*300;
+  document.querySelectorAll(".event-chunk").forEach((chunk)=>chunk.classList.toggle("current",Number(chunk.dataset.chunkStart)===chunkStart));
   const hint=latest(track.observations.filter(o=>o.decision?.action==="remind"),time);
   const show=hint&&time-hint.at<8;
   $("hintToast").hidden=!show;

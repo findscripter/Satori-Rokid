@@ -62,6 +62,17 @@
         <div><dt>模型档位</dt><dd>后台 GPT‑6.2 Astra 请求 low（较低推理档）；DP 请求 none（关闭显式推理），已核验成功回执的推理 token 为 0。</dd></div>
       </dl><p>这些是本轮实验设置，不是对所有任务都适用的最佳参数。“4 秒内有效”与“值得帮助用户”需要分别评价。</p></details>
     </section>
+    <section class="process-panel" aria-labelledby="processTitle">
+      <div class="process-heading"><div><span class="eyebrow">PROJECT FLOW</span><h2 id="processTitle">从第一视角画面到模拟提醒</h2></div><span class="process-note">当前页展示的是冻结回放，没有实际 TTS</span></div>
+      <div class="process-flow">
+        <div class="process-step active"><span>01</span><strong>画面采集</strong><small>1 Hz · 最近四帧</small></div><i>→</i>
+        <div class="process-step"><span>02</span><strong>GPT 后台更新</strong><small>约 30 秒 · 指导版本</small></div><i>→</i>
+        <div class="process-step"><span>03</span><strong>Jev / DP 判断</strong><small>计划每 2 秒 · 等待/提醒</small></div><i>→</i>
+        <div class="process-step"><span>04</span><strong>时效与阶段过滤</strong><small>4 秒 · 版本 · 重复</small></div><i>→</i>
+        <div class="process-step"><span>05</span><strong>模拟交付</strong><small>冷却后准备播报</small></div>
+      </div>
+      <div class="process-current"><span>当前回放阶段</span><strong id="processCurrent">等待第一轮执行模型回执</strong><em id="processCurrentDetail">选择视频时间线上的记录查看具体判断</em></div>
+    </section>
     <section class="workspace" aria-label="视频和模型过程">
       <div class="playback">
         <div class="video-wrap"><video id="player" controls playsinline preload="metadata" aria-label="完整第一视角录像"></video><div class="hint-toast" id="hintToast" hidden><div id="toastLabel"></div><p id="toastText"></p></div></div>

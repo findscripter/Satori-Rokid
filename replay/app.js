@@ -272,6 +272,22 @@ function updateFlow() {
     const source=$(from), target=$(to);
     if (source && target) target.textContent=source.textContent;
   }
+  const processCurrent=$("processCurrent"), processDetail=$("processCurrentDetail");
+  if (processCurrent && processDetail) {
+    if (inFlight) {
+      processCurrent.textContent="GPT 正在核查现场并更新指导";
+      processDetail.textContent="当前时间段不会把未返回的后台结果当成已生效版本";
+    } else if (obs && obs.decision?.action==="remind") {
+      processCurrent.textContent="执行模型选中提醒，进入交付过滤";
+      processDetail.textContent="继续检查时效、阶段、版本、重复和冷却";
+    } else if (obs) {
+      processCurrent.textContent="Jev / DP 已完成当前判断";
+      processDetail.textContent="当前结果为 "+label(obs.decision?.action??(obs.pendingDecision?"pending":"wait"));
+    } else {
+      processCurrent.textContent="持续观测，等待第一轮执行模型回执";
+      processDetail.textContent="选择时间线记录可查看对应输入画面和模型结果";
+    }
+  }
   const chunkStart=Math.floor(time/300)*300;
   document.querySelectorAll(".event-chunk").forEach((chunk)=>chunk.classList.toggle("current",Number(chunk.dataset.chunkStart)===chunkStart));
   const hint=latest(track.observations.filter(o=>o.decision?.action==="remind"),time);

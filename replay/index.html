@@ -77,10 +77,14 @@
         <div class="bookmarks" aria-label="当前轨道快捷记录"><span>直接看记录</span><button id="firstHint">第一条提醒</button><button id="firstError">第一次失败</button><button id="lastResult">最新记录</button></div>
       </div>
       <aside class="event-panel">
-        <div class="event-heading"><h2>发生了什么</h2><label class="follow"><input id="follow" type="checkbox" checked>跟随播放</label></div>
-        <select id="filter" aria-label="记录类型"><option value="key">关键过程</option><option value="remind">只看提醒</option><option value="update">大模型更新</option><option value="observation">全部模型判断</option><option value="error">失败</option><option value="stale">已作废结果</option></select>
-        <input id="search" type="search" placeholder="查找提示或更新理由" aria-label="查找记录">
-        <div class="list-meta"><span id="eventCount">—</span><button id="initial">启动时的指导</button></div>
+        <div class="event-heading"><div><span class="eyebrow">INTERACTION TIMELINE</span><h2>当前交互</h2></div><label class="follow"><input id="follow" type="checkbox" checked>跟随播放</label></div>
+        <div class="panel-state" aria-label="当前播放状态">
+          <div><span>最近输入画面</span><strong id="panelFrameState">等待第一轮回执</strong></div>
+          <div><span>执行模型判断</span><strong id="panelWatcherState">尚未返回</strong><small id="panelWatcherAge">—</small></div>
+          <div><span>后台指导</span><strong id="panelGuideState">启动指导 v0</strong><small id="panelGuidePhase">—</small></div>
+        </div>
+        <div class="list-meta"><div><h3>交互记录</h3><span id="eventCount">—</span></div><button id="initial">启动时的指导</button></div>
+        <details class="event-filter"><summary>筛选与查找</summary><div class="filter-controls"><select id="filter" aria-label="记录类型"><option value="key">关键过程</option><option value="remind">只看提醒</option><option value="update">大模型更新</option><option value="observation">全部模型判断</option><option value="error">失败</option><option value="stale">已作废结果</option></select><input id="search" type="search" placeholder="查找提示或更新理由" aria-label="查找记录"></div></details>
         <div id="eventList" class="event-list" aria-live="off"></div><button id="loadMore" class="more" hidden>再显示 60 条</button>
       </aside>
     </section>

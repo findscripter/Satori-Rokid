@@ -258,6 +258,10 @@ function updateFlow() {
   $("guideState").textContent=inFlight?"正在后台核查现场":"当前指导 v"+(version?.version??0);
   $("guidePhase").textContent=inFlight?"已等待 "+seconds(time-inFlight.requestAt)+" · "+label(inFlight.trigger):
     track.stats.updated?"后台独立更新，执行模型持续判断":"全程沿用初始指导，无后台更新";
+  for (const [from,to] of [["frameState","panelFrameState"],["jevState","panelWatcherState"],["jevAge","panelWatcherAge"],["guideState","panelGuideState"],["guidePhase","panelGuidePhase"]]) {
+    const source=$(from), target=$(to);
+    if (source && target) target.textContent=source.textContent;
+  }
   const hint=latest(track.observations.filter(o=>o.decision?.action==="remind"),time);
   const show=hint&&time-hint.at<8;
   $("hintToast").hidden=!show;

@@ -88,14 +88,14 @@
         <div class="bookmarks" aria-label="当前轨道快捷记录"><span>直接看记录</span><button id="firstHint">第一条提醒</button><button id="firstError">第一次失败</button><button id="lastResult">最新记录</button></div>
       </div>
       <aside class="event-panel">
-        <div class="event-heading"><div><span class="eyebrow">INTERACTION TIMELINE</span><h2>当前交互</h2></div><label class="follow"><input id="follow" type="checkbox" checked>跟随播放</label></div>
+        <div class="event-heading"><div><span class="eyebrow">INTERACTION TIMELINE</span><h2>当前状态</h2></div><label class="follow"><input id="follow" type="checkbox" checked>跟随播放</label></div>
         <div class="panel-state" aria-label="当前播放状态">
           <div><span>最近输入画面</span><strong id="panelFrameState">等待第一轮回执</strong></div>
           <div><span>执行模型判断</span><strong id="panelWatcherState">尚未返回</strong><small id="panelWatcherAge">—</small></div>
           <div><span>后台指导</span><strong id="panelGuideState">启动指导 v0</strong><small id="panelGuidePhase">—</small></div>
         </div>
         <div class="feedback-card" aria-label="当前时刻模型对照">
-          <div class="feedback-heading"><strong>当前时刻对照</strong><span id="panelFeedbackTime">—</span></div>
+          <div class="feedback-heading"><strong>当前时刻</strong><span id="panelFeedbackTime">—</span></div>
           <div class="feedback-grid">
             <div><span>GPT 双评参考</span><strong id="panelGtStatus">未到达评审时刻</strong><small id="panelGtDetail">选择时间线记录后显示参考判定</small></div>
             <div><span id="panelModelLabel">执行模型回执</span><strong id="panelModelStatus">尚未返回</strong><small id="panelModelDetail">—</small></div>

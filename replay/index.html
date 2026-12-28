@@ -94,6 +94,14 @@
           <div><span>执行模型判断</span><strong id="panelWatcherState">尚未返回</strong><small id="panelWatcherAge">—</small></div>
           <div><span>后台指导</span><strong id="panelGuideState">启动指导 v0</strong><small id="panelGuidePhase">—</small></div>
         </div>
+        <div class="feedback-card" aria-label="当前时刻模型对照">
+          <div class="feedback-heading"><strong>当前时刻对照</strong><span id="panelFeedbackTime">—</span></div>
+          <div class="feedback-grid">
+            <div><span>GPT 双评参考</span><strong id="panelGtStatus">未到达评审时刻</strong><small id="panelGtDetail">选择时间线记录后显示参考判定</small></div>
+            <div><span id="panelModelLabel">执行模型回执</span><strong id="panelModelStatus">尚未返回</strong><small id="panelModelDetail">—</small></div>
+            <div><span>交付层结果</span><strong id="panelDeliveryStatus">等待过滤</strong><small id="panelDeliveryDetail">时效、阶段、版本、重复和冷却</small></div>
+          </div>
+        </div>
         <div class="list-meta"><div><h3>交互记录</h3><span id="eventCount">—</span></div><button id="initial">启动时的指导</button></div>
         <details class="event-filter"><summary>筛选与查找</summary><div class="filter-controls"><select id="filter" aria-label="记录类型"><option value="key">关键过程</option><option value="remind">只看提醒</option><option value="update">大模型更新</option><option value="observation">全部模型判断</option><option value="error">失败</option><option value="stale">已作废结果</option></select><input id="search" type="search" placeholder="查找提示或更新理由" aria-label="查找记录"></div></details>
         <div id="eventList" class="event-list" aria-live="off"></div><button id="loadMore" class="more" hidden>再显示 60 条</button>

@@ -255,6 +255,19 @@ function seekTo(t) {
   $("clock").textContent=clock(v);
   $("playhead").style.left=100*v/videoInfo.duration+"%";
 }
+function renderPanelFeedback(obs,time) {
+  const gt=obs?.review;
+  const gtLabel={timely:"仍适用",obsolete:"已过时",unclear:"证据不足",disagree:"评审不一致"};
+  $("panelFeedbackTime").textContent=obs?"t="+clock(obs.tick,true):"—";
+  $("panelGtStatus").textContent=gt?(gtLabel[gt.consensus]||gt.consensus):"未到达评审时刻";
+  $("panelGtDetail").textContent=gt?("双评 "+(gt.labelA===gt.labelB?"一致":"分歧")+" · "+(gt.basisA||gt.basisB||"已记录参考判定")):"选择时间线记录后显示参考判定";
+  $("panelModelLabel").textContent=(track?.watcher||"执行模型")+" 回执";
+  $("panelModelStatus").textContent=obs?(obs.stale?"已作废":!obs.ok?"请求失败":label(obs.decision?.action??(obs.pendingDecision?"pending":"wait"))):"尚未返回";
+  $("panelModelDetail").textContent=obs?("v"+obs.version+" · API "+seconds(obs.latency)+(obs.decision?.reason?" · "+label(obs.decision.reason):"")):"—";
+  const event=latest(track?.events||[],time), ev=event?eventText(event):null;
+  $("panelDeliveryStatus").textContent=ev?(ev.title||"已有记录"):"等待过滤";
+  $("panelDeliveryDetail").textContent=ev?(ev.content||"当前时间线已有记录"):"时效、阶段、版本、重复和冷却";
+}
 function updateFlow() {
   if (!track) return;
   const time=player.currentTime||0;
@@ -272,6 +285,7 @@ function updateFlow() {
     const source=$(from), target=$(to);
     if (source && target) target.textContent=source.textContent;
   }
+  renderPanelFeedback(obs,time);
   const processCurrent=$("processCurrent"), processDetail=$("processCurrentDetail");
   if (processCurrent && processDetail) {
     if (inFlight) {

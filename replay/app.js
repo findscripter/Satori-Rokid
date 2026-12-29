@@ -218,11 +218,17 @@ function renderInspection(e) {
         '<h3>State</h3><pre>'+json(item.requestState)+'</pre><h3>Questions</h3><pre>'+json(gv.questions??{})+'</pre><h3>Parameters</h3><pre>'+json(item.parameters)+'</pre>')+
       details("本次原始选择与回执",'<pre>'+json(item)+'</pre>');
   }
-  $("inspectBody").innerHTML='<div class="inspect-grid"><div class="image-evidence"><img src="frame/'+
-    encodeURIComponent(track.video)+'/'+Math.floor(inputAt)+'.jpg" alt="本轮输入模型的四帧拼图" loading="lazy">'+
-    '<p>实际输入画面 · '+clock(inputAt,true)+'<br>左上、右上、左下、右下按时间由早到晚。</p>'+
-    '<p>各格实际时间　'+(item.framePts??[]).map(t=>t===null?"空格":clock(t,true)).join(" / ")+'</p></div>'+
-    '<div class="data-body">'+content+'</div></div>';
+  const frameSrc='frame/'+encodeURIComponent(track.video)+'/'+Math.floor(inputAt)+'.jpg';
+  const frameMeta='<p>实际输入画面 · '+clock(inputAt,true)+'<br>左上、右上、左下、右下按时间由早到晚。</p><p>各格实际时间　'+(item.framePts??[]).map(t=>t===null?"空格":clock(t,true)).join(" / ")+'</p>';
+  let imageBlock='<div class="image-evidence"><img src="'+frameSrc+'" alt="本轮输入模型的四帧拼图" loading="lazy">'+frameMeta+'</div>';
+  if (!isUpdate) {
+    const review=item.review, gt=review?(label(review.consensus)||review.consensus):"未提供";
+    const gtReason=review?(review.basisA||review.basisB||"双评记录已保存"):"当前时刻没有对应双评参考";
+    const modelDecision=label(d.action??(item.pendingDecision?"pending":"wait"));
+    const delivery=d.action==="remind"?"模拟发出":(item.stale?"已作废":modelDecision);
+    imageBlock='<div class="frame-mindmap"><div class="frame-core"><img src="'+frameSrc+'" alt="本轮输入模型的四帧拼图" loading="lazy"><span>输入四帧 · '+clock(inputAt,true)+'</span></div><svg class="frame-lines" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 35 C65 20 72 14 82 14"></path><path d="M50 50 C67 50 75 50 85 50"></path><path d="M50 65 C64 78 72 86 82 86"></path></svg><div class="frame-node node-gt"><b>参考判定</b><strong>'+esc(gt)+'</strong><small>'+esc(gtReason)+'</small></div><div class="frame-node node-model"><b>'+esc(track.watcher)+' 回执</b><strong>'+esc(modelDecision)+'</strong><small>指导 v'+esc(item.version)+' · '+seconds(item.latency)+'</small></div><div class="frame-node node-delivery"><b>交付层</b><strong>'+esc(delivery)+'</strong><small>'+esc(d.reason?label(d.reason):"等待时效/阶段/版本过滤")+'</small></div><p class="mindmap-note">连线表示从输入画面到判断和交付的信息流，不是物体框选。</p></div>';
+  }
+  $("inspectBody").innerHTML='<div class="inspect-grid">'+imageBlock+'<div class="data-body">'+content+'</div></div>';
   document.querySelectorAll(".event-row.active").forEach(el=>el.classList.remove("active"));
   const active=$("eventList").querySelector('[data-event="'+currentKey+'"]');
   if (active) active.classList.add("active");

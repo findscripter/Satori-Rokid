@@ -222,7 +222,10 @@ function renderInspection(e) {
   }
   const frameSrc='frame/'+encodeURIComponent(track.video)+'/'+Math.floor(inputAt)+'.jpg';
   const frameMeta='<p>实际输入画面 · '+clock(inputAt,true)+'<br>左上、右上、左下、右下按时间由早到晚。</p><p>各格实际时间　'+(item.framePts??[]).map(t=>t===null?"空格":clock(t,true)).join(" / ")+'</p>';
-  let imageBlock='<div class="image-evidence"><img src="'+frameSrc+'" alt="本轮输入模型的四帧拼图" loading="lazy">'+frameMeta+'</div>';
+  const gtObservation=item.review?item:latest(track.observations.filter(o=>o.review&&o.at<=e.at),e.at);
+  const gt=gtObservation?.review;
+  const gtBlock=gt?'<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>'+clock(gtObservation.at,true)+'</span></div><strong>'+esc(label(gt.consensus))+'</strong><p>'+esc(gt.basisA||gt.basisB||"双评依据已保存")+'</p><small>双评模型参考，不是人工标注。</small></div>':'<div class="gt-card empty"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时刻</span></div><strong>暂无评审记录</strong><p>该时间点没有对应的 GT 评审结果。</p><small>缺少评审不代表模型判断错误。</small></div>';
+  let imageBlock='<div class="image-evidence"><img src="'+frameSrc+'" alt="本轮输入模型的四帧拼图" loading="lazy">'+frameMeta+gtBlock+'</div>';
   $("inspectBody").innerHTML='<div class="inspect-grid">'+imageBlock+'<div class="data-body">'+content+'</div></div>';
   document.querySelectorAll(".event-row.active").forEach(el=>el.classList.remove("active"));
   const active=$("eventList").querySelector('[data-event="'+currentKey+'"]');

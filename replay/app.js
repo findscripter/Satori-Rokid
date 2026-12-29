@@ -2,12 +2,23 @@
 const $ = (id) => document.getElementById(id);
 const player = $("player");
 const cache = new Map();
-let index, track, videoInfo, currentKey = "", chosen = null, pageSize = 60, loadTicket = 0;
+const gtCache = new Map();
+let index, track, videoInfo, currentKey = "", chosen = null, pageSize = 60, loadTicket = 0, gtEvents = [];
+let groundTruth = null;
 let refreshing = false;
 const conditionNames={"jev-updated":"Jev · 后台更新","dp-updated":"DP · 后台更新"};
 let pendingSeek=null, resumeAfterLoad=false, lastPresentedAt=0, lastRecoveryAt=-Infinity, recoveryBusy=false, programmaticSeek=false;
 const videoMessage=(text)=>{if($("videoStatus"))$("videoStatus").textContent=text;};
 function videoSource(){return $("quality").value==="4k"?videoInfo.src4k:videoInfo.src;}
+async function loadGroundTruth(video){
+  if(gtCache.has(video)) return gtCache.get(video);
+  try{
+    const response=await fetch("data/gt-"+video+".json",{cache:"no-store"});
+    if(!response.ok) throw new Error("GT unavailable");
+    const data=await response.json();
+    gtCache.set(video,data);return data;
+  }catch(e){gtCache.set(video,null);return null;}
+}
 function loadVideo(time=0, resume=false, recovering=false){
   const source=videoSource();
   pendingSeek=Math.max(0,Math.min(videoInfo.duration-.02,time));
@@ -222,9 +233,10 @@ function renderInspection(e) {
   }
   const frameSrc='frame/'+encodeURIComponent(track.video)+'/'+Math.floor(inputAt)+'.jpg';
   const frameMeta='<p>实际输入画面 · '+clock(inputAt,true)+'<br>左上、右上、左下、右下按时间由早到晚。</p><p>各格实际时间　'+(item.framePts??[]).map(t=>t===null?"空格":clock(t,true)).join(" / ")+'</p>';
+  const activeGT=gtEvents.filter(g=>Number.isFinite(g.start_s)&&Number.isFinite(g.end_s)&&e.at>=g.start_s&&e.at<=g.end_s);
   const gtObservation=item.review?item:latest(track.observations.filter(o=>o.review&&o.at<=e.at),e.at);
   const gt=gtObservation?.review;
-  const gtBlock=gt?'<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>'+clock(gtObservation.at,true)+'</span></div><strong>'+esc(label(gt.consensus))+'</strong><p>'+esc(gt.basisA||gt.basisB||"双评依据已保存")+'</p><small>双评模型参考，不是人工标注。</small></div>':'<div class="gt-card empty"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时刻</span></div><strong>暂无评审记录</strong><p>该时间点没有对应的 GT 评审结果。</p><small>缺少评审不代表模型判断错误。</small></div>';
+  const gtBlock=activeGT.length?'<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时间窗</span></div>'+activeGT.map(g=>'<div class="gt-item"><strong>'+esc(g.title||g.op_id||g.gt_id)+'</strong><p>'+esc(g.evidence||("有效窗口 "+g.start_s+"–"+g.end_s+" 秒"))+'</p><small>'+esc(g.gt_id||g.op_id||"")+' · '+g.start_s+'–'+g.end_s+' 秒</small></div>').join('')+'<small>双评模型参考，不是人工标注。</small></div>':gt?'<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>'+clock(gtObservation.at,true)+'</span></div><strong>'+esc(label(gt.consensus))+'</strong><p>'+esc(gt.basisA||gt.basisB||"双评依据已保存")+'</p><small>双评模型参考，不是人工标注。</small></div>':'<div class="gt-card empty"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时刻</span></div><strong>暂无评审记录</strong><p>该时间点没有对应的 GT 评审结果。</p><small>缺少评审不代表模型判断错误。</small></div>';
   let imageBlock='<div class="image-evidence"><img src="'+frameSrc+'" alt="本轮输入模型的四帧拼图" loading="lazy">'+frameMeta+gtBlock+'</div>';
   $("inspectBody").innerHTML='<div class="inspect-grid">'+imageBlock+'<div class="data-body">'+content+'</div></div>';
   document.querySelectorAll(".event-row.active").forEach(el=>el.classList.remove("active"));
@@ -361,6 +373,8 @@ async function loadTrack(time=0, resetVideo=true, keepSelection=false) {
     }
     if(ticket!==loadTicket) return;
     track=cache.get(cacheKey);
+    groundTruth=await loadGroundTruth(track.video);
+    gtEvents=Array.isArray(groundTruth?.events)?groundTruth.events:[];
     videoInfo=index.videos.find(v=>v.id===track.video);
     const s=track.stats;
     $("countFrames").textContent=s.sample_count.toLocaleString()+" / "+s.expected_samples.toLocaleString();

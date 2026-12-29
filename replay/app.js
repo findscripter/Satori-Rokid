@@ -171,6 +171,7 @@ function renderInspection(e) {
   currentKey=eventKey(e);
   $("inspectKind").textContent=e.kind==="update"?"大模型后台更新":track.watcher+" 观察与交付决定";
   const isUpdate=e.kind==="update", item=isUpdate?track.updates[e.index]:track.observations[e.index];
+  let d={};
   $("inspectTitle").textContent=clock(e.at,true)+" · "+eventText(e).title;
   const inputAt=isUpdate?item.inputAt:item.tick;
   let content="";
@@ -186,7 +187,8 @@ function renderInspection(e) {
       details("这次实际发送给大模型的 Prompt",'<h3>System</h3><pre>'+esc(item.systemPrompt||"该失败记录未保留提示正文")+'</pre><h3>User</h3><pre>'+esc(item.userText||"该失败记录未保留输入正文")+'</pre>')+
       details("原始回执数据",'<pre>'+json(item)+'</pre>');
   } else {
-    const d=item.decision??{}, gv=guideFor(item.version), guide=gv.guide;
+    d=item.decision??{};
+    const gv=guideFor(item.version), guide=gv.guide;
     const phases=new Map((guide.phases??[]).map(p=>[p.id,p.name]));
     const ops=new Map((guide.opportunities??[]).map(p=>[p.id,p]));
     const answerRows=Object.entries(item.answers??{}).filter(([k])=>k.startsWith("op_")).map(([k,a])=>{

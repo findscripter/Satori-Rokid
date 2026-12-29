@@ -5,7 +5,7 @@ const cache = new Map();
 let index, track, videoInfo, currentKey = "", chosen = null, pageSize = 60, loadTicket = 0;
 let refreshing = false;
 const conditionNames={"jev-updated":"Jev · 后台更新","dp-updated":"DP · 后台更新"};
-let pendingSeek=null, resumeAfterLoad=false, lastPresentedAt=0, lastRecoveryAt=-Infinity, recoveryBusy=false;
+let pendingSeek=null, resumeAfterLoad=false, lastPresentedAt=0, lastRecoveryAt=-Infinity, recoveryBusy=false, programmaticSeek=false;
 const videoMessage=(text)=>{if($("videoStatus"))$("videoStatus").textContent=text;};
 function videoSource(){return $("quality").value==="4k"?videoInfo.src4k:videoInfo.src;}
 function loadVideo(time=0, resume=false, recovering=false){
@@ -256,6 +256,7 @@ function choose(e, seek=false) {
 }
 function seekTo(t) {
   const v=Math.max(0,Math.min(videoInfo.duration-.02,t));
+  programmaticSeek=true;
   if (player.readyState) player.currentTime=v;
   else pendingSeek=v;
   $("clock").textContent=clock(v);
@@ -417,7 +418,8 @@ player.addEventListener("waiting",()=>videoMessage("正在缓冲…"));
 player.addEventListener("playing",()=>videoMessage(($("quality").value==="4k"?"4K 原时序":"快速预览")+" · 播放中"));
 $("repairVideo")?.addEventListener("click",recoverVideo);
 player.addEventListener("timeupdate",updateFlow);
-player.addEventListener("seeked",updateFlow);
+player.addEventListener("seeking",()=>{if(!programmaticSeek){ $("follow").checked=true; }});
+player.addEventListener("seeked",()=>{if(!programmaticSeek){ $("follow").checked=true; } programmaticSeek=false; updateFlow();});
 player.addEventListener("error",()=>{recoveryBusy=false;videoMessage("视频加载失败，请重新加载画面或切换快速预览。");});
 $("filter").addEventListener("change",()=>{pageSize=60;renderList();});
 $("search").addEventListener("input",()=>{pageSize=60;renderList();});

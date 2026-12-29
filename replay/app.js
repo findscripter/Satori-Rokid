@@ -410,9 +410,15 @@ player.addEventListener("loadeddata",()=>{
   if(resumeAfterLoad){resumeAfterLoad=false;player.play().catch(()=>videoMessage("画面已加载，请点击视频播放键。"));}
 });
 player.addEventListener("waiting",()=>videoMessage("正在缓冲…"));
-player.addEventListener("playing",()=>videoMessage(($("quality").value==="4k"?"4K 原时序":"快速预览")+" · 播放中"));
+player.addEventListener("playing",()=>{
+  $("follow").checked=true;currentKey="";updateFlow();
+  videoMessage(($("quality").value==="4k"?"4K 原时序":"快速预览")+" · 播放中");
+});
 $("repairVideo")?.addEventListener("click",recoverVideo);
-player.addEventListener("timeupdate",updateFlow);
+player.addEventListener("timeupdate",()=>{
+  if(!player.paused&&!$("follow").checked){$("follow").checked=true;currentKey="";}
+  updateFlow();
+});
 player.addEventListener("seeking",()=>{if(!programmaticSeek){ $("follow").checked=true; }});
 player.addEventListener("seeked",()=>{if(!programmaticSeek){ $("follow").checked=true; } programmaticSeek=false; updateFlow();});
 player.addEventListener("error",()=>{recoveryBusy=false;videoMessage("视频加载失败，请重新加载画面或切换快速预览。");});

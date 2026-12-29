@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const player = $("player");
 const cache = new Map();
 const gtCache = new Map();
-let index, track, videoInfo, currentKey = "", chosen = null, pageSize = 60, loadTicket = 0, gtEvents = [];
+let index, track, videoInfo, currentKey = "", chosen = null, pageSize = 60, loadTicket = 0, gtEvents = [], jevGTRecords = [];
 let groundTruth = null;
 let refreshing = false;
 const conditionNames={"jev-updated":"Jev · 后台更新","dp-updated":"DP · 后台更新"};
@@ -236,7 +236,18 @@ function renderInspection(e) {
   const activeGT=gtEvents.filter(g=>Number.isFinite(g.start_s)&&Number.isFinite(g.end_s)&&e.at>=g.start_s&&e.at<=g.end_s);
   const gtObservation=item.review?item:latest(track.observations.filter(o=>o.review&&o.at<=e.at),e.at);
   const gt=gtObservation?.review;
-  const gtBlock=activeGT.length?'<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时间窗</span></div>'+activeGT.map(g=>'<div class="gt-item"><strong>'+esc(g.title||g.op_id||g.gt_id)+'</strong><p>'+esc(g.evidence||("有效窗口 "+g.start_s+"–"+g.end_s+" 秒"))+'</p><small>'+esc(g.gt_id||g.op_id||"")+' · '+g.start_s+'–'+g.end_s+' 秒</small></div>').join('')+'<small>双评模型参考，不是人工标注。</small></div>':gt?'<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>'+clock(gtObservation.at,true)+'</span></div><strong>'+esc(label(gt.consensus))+'</strong><p>'+esc(gt.basisA||gt.basisB||"双评依据已保存")+'</p><small>双评模型参考，不是人工标注。</small></div>':'<div class="gt-card empty"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时刻</span></div><strong>暂无评审记录</strong><p>该时间点没有对应的 GT 评审结果。</p><small>缺少评审不代表模型判断错误。</small></div>';
+  const jevGT=jevGTRecords.length?(jevGTRecords.find(r=>r.tick===item.tick)||latest(jevGTRecords,e.at,"pts")):null;
+  const gtName={quiet:"保持安静",handle:"调整锅柄",mix:"打散蛋液",shell:"捞碎蛋壳",finger_clear:"切配收指尖",check:"检查熟度",burner:"关闭炉火",veg_scorch:"处理配菜焦糊"};
+  let gtBlock;
+  if(jevGT){
+    gtBlock='<div class="gt-card gt-per-tick"><div class="gt-card-head"><b>GPT-6.3 GT 逐点参考</b><span>t='+clock(jevGT.pts??e.at,true)+'</span></div><strong>'+esc(jevGT.verdict||"已评审")+'</strong><p>参考选择：'+esc(gtName[jevGT.ref]||jevGT.ref||"保持安静")+' · '+esc(jevGT.why||jevGT.evidence||"")+'</p><small>对应 Jev tick '+esc(jevGT.tick)+' · GPT-6.3 模型评审</small></div>';
+  }else if(activeGT.length){
+    gtBlock='<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 事件窗口</b><span>当前时间窗</span></div>'+activeGT.map(g=>'<div class="gt-item"><strong>'+esc(g.title||g.op_id||g.gt_id)+'</strong><p>'+esc(g.evidence||("有效窗口 "+g.start_s+"–"+g.end_s+" 秒"))+'</p><small>'+esc(g.gt_id||g.op_id||"")+" · "+g.start_s+"–"+g.end_s+" 秒</small></div>").join('')+'<small>双评模型参考，不是人工终审。</small></div>';
+  }else if(gt){
+    gtBlock='<div class="gt-card"><div class="gt-card-head"><b>GPT-6.3 GT 盲评</b><span>'+clock(gtObservation.at,true)+'</span></div><strong>'+esc(label(gt.consensus))+'</strong><p>'+esc(gt.basisA||gt.basisB||"双评依据已保存")+'</p><small>双评模型参考，不是人工终审。</small></div>';
+  }else{
+    gtBlock='<div class="gt-card empty"><div class="gt-card-head"><b>GPT-6.3 GT 参考</b><span>当前时刻</span></div><strong>暂无逐点评审</strong><p>该时间点没有对应的 GT 逐点回执或事件窗口。</p><small>缺少评审不代表模型判断错误。</small></div>';
+  }
   let imageBlock='<div class="image-evidence"><img src="'+frameSrc+'" alt="本轮输入模型的四帧拼图" loading="lazy">'+frameMeta+gtBlock+'</div>';
   $("inspectBody").innerHTML='<div class="inspect-grid">'+imageBlock+'<div class="data-body">'+content+'</div></div>';
   document.querySelectorAll(".event-row.active").forEach(el=>el.classList.remove("active"));
@@ -375,6 +386,7 @@ async function loadTrack(time=0, resetVideo=true, keepSelection=false) {
     track=cache.get(cacheKey);
     groundTruth=await loadGroundTruth(track.video);
     gtEvents=Array.isArray(groundTruth?.events)?groundTruth.events:[];
+    jevGTRecords=Array.isArray(groundTruth?.jev_records)?groundTruth.jev_records:[];
     videoInfo=index.videos.find(v=>v.id===track.video);
     const s=track.stats;
     $("countFrames").textContent=s.sample_count.toLocaleString()+" / "+s.expected_samples.toLocaleString();

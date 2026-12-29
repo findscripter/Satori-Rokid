@@ -331,9 +331,14 @@ function updateFlow() {
       }
       return;
     }
-    const e=latest(track.events,time);
-    if (e&&eventKey(e)!==currentKey) {chosen=e;renderInspection(e);}
-    else if (!e && currentKey!=="waiting") {
+    const obsIndex=track.observations.indexOf(obs);
+    const observationEvent=obs&&obsIndex>=0?{kind:"observation",index:obsIndex,at:obs.at,category:obs.stale?"stale":obs.ok?(obs.decision?.action??"wait"):"error"}:null;
+    if (observationEvent&&eventKey(observationEvent)!==currentKey) {chosen=observationEvent;renderInspection(observationEvent);}
+    else if (!observationEvent) {
+      const e=latest(track.events,time);
+      if (e&&eventKey(e)!==currentKey) {chosen=e;renderInspection(e);}
+    }
+    else if (!observationEvent && currentKey!=="waiting") {
       currentKey="waiting";chosen=null;$("inspectKind").textContent="等待第一轮回执";
       $("inspectTitle").textContent="播放到模型返回时，查看实际判断";
       $("inspectBody").innerHTML='<p class="empty">也可以点击右侧记录或时间线直接跳转。</p>';
